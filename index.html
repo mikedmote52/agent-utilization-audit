@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Utilization Audit — Is Your AI Actually Working?</title>
+  <meta name="description" content="Most businesses running AI agents produce 70%+ outputs that no one reads or acts on. Find out which workflows are earning their keep — and which ones are burning money in the dark.">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0f1117;
+      --ink-soft: #3d4250;
+      --ink-light: #6b7280;
+      --border: #e5e7eb;
+      --bg: #ffffff;
+      --bg-soft: #f8f9fb;
+      --bg-warn: #fffbeb;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-light: #eff6ff;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --success: #16a34a;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .nav-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+    .nav-logo {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .nav-cta:hover { background: var(--accent-dark); }
+
+    /* LAYOUT */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .container-wide {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section { padding: 72px 0; }
+    section.tight { padding: 48px 0; }
+
+    /* HERO */
+    .hero {
+      padding: 80px 0 72px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 28px;
+    }
+    .hero-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+    h1 .highlight {
+      color: var(--danger);
+    }
+    .hero-sub {
+      font-size: clamp(17px, 2vw, 20px);
+      color: var(--ink-soft);
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-soft);
+      border: 1.5px solid var(--border);
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: #9ca3af; color: var(--ink); }
+
+    /* STAT BAR */
+    .stat-bar {
+      background: var(--ink);
+      color: #fff;
+      padding: 28px 24px;
+    }
+    .stat-grid {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      text-align: center;
+    }
+    .stat-item {
+      padding: 8px;
+    }
+    .stat-num {
+      font-size: 38px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .stat-num.red { color: #f87171; }
+    .stat-label {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* PROBLEM */
+    .problem-box {
+      background: var(--bg-warn);
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 40px;
+    }
+    .problem-box p {
+      font-size: 17px;
+      color: #92400e;
+      line-height: 1.7;
+    }
+    .problem-box strong { color: #78350f; }
+
+    h2 {
+      font-size: clamp(26px, 3.5vw, 36px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    p { color: var(--ink-soft); line-height: 1.7; }
+
+    /* SCENE CARDS */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 40px;
+    }
+    .scene-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .scene-card .icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+    .scene-card h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .scene-card p {
+      font-size: 14px;
+      color: var(--ink-light);
+      line-height: 1.6;
+    }
+
+    /* PROCESS */
+    .process-list {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-top: 48px;
+    }
+    .process-step {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .step-num {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-body h3 { margin-bottom: 6px; }
+    .step-body p { font-size: 15px; }
+
+    /* DELIVERABLES */
+    .deliverable-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .deliverable-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+    .deliverable-card .tag {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+    .deliverable-card h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .deliverable-card p {
+      font-size: 13px;
+      color: var(--ink-light);
+      line-height: 1.5;
+    }
+
+    /* SAMPLE REPORT */
+    .report-preview {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 40px;
+    }
+    .report-header {
+      background: var(--ink);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .report-header .title { font-size: 14px; font-weight: 700; }
+    .report-header .meta { font-size: 12px; color: #9ca3af; }
+    .report-body { padding: 24px; }
+    .report-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+    .report-row:last-child { border-bottom: none; }
+    .report-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-light);
+      padding-top: 2px;
+    }
+    .report-value {
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+    .verdict-kill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger-light);
+      color: var(--danger);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .verdict-keep {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f0fdf4;
+      color: var(--success);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .verdict-fix {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fffbeb;
+      color: #d97706;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* PRICING */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 48px;
+    }
+    .pricing-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      position: relative;
+    }
+    .pricing-card.featured {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .pricing-card .popular-tag {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #fff;
+      border-radius: 20px;
+      padding: 3px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pricing-tier {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-light);
+      margin-bottom: 8px;
+    }
+    .pricing-price {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .pricing-price span { font-size: 18px; font-weight: 500; color: var(--ink-light); }
+    .pricing-desc {
+      font-size: 14px;
+      color: var(--ink-light);
+      margin: 12px 0 24px;
+    }
+    .pricing-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .pricing-features li {
+      font-size: 14px;
+      color: var(--ink-soft);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .pricing-features li::before {
+      content: "✓";
+      color: var(--success);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .btn-block {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      background: transparent;
+      transition: all 0.15s;
+    }
+    .btn-block:hover, .btn-block.filled {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-block.filled:hover { background: var(--accent-dark); }
+
+    /* FAQ */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 40px;
+    }
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .faq-q {
+      padding: 18px 20px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      user-select: none;
+    }
+    .faq-q:hover { background: var(--bg-soft); }
+    .faq-q .arrow {
+      font-size: 20px;
+      color: var(--ink-light);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .faq-a {
+      display: none;
+      padding: 0 20px 18px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      line-height: 1.7;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .faq-item.open .faq-a { display: block; }
+    .faq-item.open .arrow { transform: rotate(45deg); }
+
+    /* FORM */
+    #intake {
+      background: var(--bg-soft);
+      border-top: 1px solid var(--border);
+    }
+    .form-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px;
+      max-width: 600px;
+      margin: 40px auto 0;
+    }
+    .form-intro {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .form-intro h2 { font-size: 26px; margin-bottom: 10px; }
+    .form-intro p { font-size: 15px; color: var(--ink-soft); }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    label .req { color: var(--danger); }
+    input[type="text"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea { min-height: 100px; resize: vertical; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+    .submit-btn:hover { background: var(--accent-dark); }
+
+    .form-note {
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-light);
+      margin-top: 14px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--ink);
+      color: #9ca3af;
+      padding: 32px 24px;
+      text-align: center;
+      font-size: 13px;
+    }
+    footer a { color: #d1d5db; text-decoration: none; }
+    footer a:hover { color: #fff; }
+
+    /* DIVIDER */
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    /* QUOTE */
+    blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 16px 20px;
+      background: var(--accent-light);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 24px 0;
+    }
+    blockquote p {
+      font-size: 16px;
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+    blockquote cite {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-light);
+      font-style: normal;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* WHO */
+    .who-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 36px;
+    }
+    .who-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .who-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .who-card h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .who-card p {
+      font-size: 13px;
+      color: var(--ink-light);
+      line-height: 1.5;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      .stat-grid { grid-template-columns: 1fr; gap: 12px; }
+      .form-row { grid-template-columns: 1fr; }
+      .process-step { grid-template-columns: 1fr; }
+      .step-num { width: 40px; height: 40px; font-size: 16px; }
+      .form-card { padding: 24px 20px; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Agent<span>Audit</span></a>
+    <a href="#intake" class="nav-cta">Request Audit</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      84% of autonomous AI tasks produced nothing actionable in 48 hours
+    </div>
+    <h1>Your AI Agents Are Running.<br><span class="highlight">Nobody's Reading the Output.</span></h1>
+    <p class="hero-sub">
+      You paid to build the automation. You're paying monthly to keep it running.
+      But when did someone last check if those outputs are actually being used to make decisions?
+    </p>
+    <div class="hero-ctas">
+      <a href="#intake" class="btn-primary">Request Your Audit</a>
+      <a href="#how-it-works" class="btn-ghost">See how it works</a>
+    </div>
+  </div>
+</section>
+
+<!-- STAT BAR -->
+<div class="stat-bar">
+  <div class="stat-grid">
+    <div class="stat-item">
+      <div class="stat-num red">70-84%</div>
+      <div class="stat-label">of automated agent outputs go<br>unconsumed — industry estimates</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">$0</div>
+      <div class="stat-label">value generated by workflows<br>nobody reads</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num red">40%</div>
+      <div class="stat-label">of agentic AI projects expected<br>to fail by 2027</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section>
+  <div class="container">
+    <div class="section-label">The Problem</div>
+    <h2>You built the automation.<br>But did you build the audience?</h2>
+
+    <div class="problem-box" style="margin-top:32px;">
+      <p>
+        Most businesses set up n8n, Claude, or Make workflows in 2024-2025 — hired someone to build them,
+        paid a few hundred dollars, and turned them on. Those workflows now fire automatically every day.
+        <strong>But who's reading the output? Who acts on it? What decision does it actually change?</strong>
+        If nobody can answer that, you're not running automation — you're running a very expensive log file.
+      </p>
+    </div>
+
+    <div class="scene-grid">
+      <div class="scene-card">
+        <div class="icon">🤖</div>
+        <h4>The daily digest nobody opens</h4>
+        <p>Your agent sends a summary email every morning at 7am. It has 47 days of sends. Nobody has clicked a link in it.</p>
+      </div>
+      <div class="scene-card">
+        <div class="icon">📊</div>
+        <h4>The report that lands in Slack</h4>
+        <p>Lead scoring summaries post to a Slack channel. The channel has 3 members. None of them are in sales.</p>
+      </div>
+      <div class="scene-card">
+        <div class="icon">💸</div>
+        <h4>The cron job running forever</h4>
+        <p>A scheduled workflow costs you $40/month in API calls. The person who asked for it left the company in February.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IT'S FOR -->
+<section class="tight" style="background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-label">Who This Is For</div>
+    <h2>If any of these sound familiar,<br>you probably need this audit.</h2>
+    <div class="who-grid">
+      <div class="who-card">
+        <div class="who-icon">💼</div>
+        <div>
+          <h4>Hired an automation contractor in 2024-2025</h4>
+          <p>You paid someone to build n8n or AI workflows. They delivered. You paid them. Now those workflows just run.</p>
+        </div>
+      </div>
+      <div class="who-card">
+        <div class="who-icon">💳</div>
+        <div>
+          <h4>Paying $60-200/month in AI infrastructure</h4>
+          <p>n8n subscription + Claude API + Make/Zapier. You know the total but can't articulate the ROI to leadership.</p>
+        </div>
+      </div>
+      <div class="who-card">
+        <div class="who-icon">❓</div>
+        <div>
+          <h4>Can't read your own execution logs</h4>
+          <p>The workflows are running — you can see the green checkmarks — but you don't know what they produced or whether it mattered.</p>
+        </div>
+      </div>
+      <div class="who-card">
+        <div class="who-icon">📅</div>
+        <div>
+          <h4>Getting quarterly pressure on "the AI thing"</h4>
+          <p>Leadership wants proof the AI investment is working. You don't have a clean answer. This audit gives you one.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="section-label">How It Works</div>
+    <h2>Three steps. Seven to ten business days.<br>One clear answer.</h2>
+
+    <div class="process-list">
+      <div class="process-step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Intake + workflow mapping (Day 1-2)</h3>
+          <p>
+            You fill out a short intake form describing your active workflows. No credentials shared —
+            just workflow definitions, schedules, and intended outputs. We map every automated output to
+            an intended consumer: who was supposed to read this, when, and what decision was it supposed to support?
+          </p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Consumption analysis (Day 3-6)</h3>
+          <p>
+            We evaluate each workflow against four questions: <strong>Does the output have an identified consumer?
+            Is that consumer still receiving it? Does it link to a real decision? And does it decay?</strong>
+            Workflows without satisfactory answers to all four are flagged for restructure or elimination.
+          </p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Audit report + recommendations (Day 7-10)</h3>
+          <p>
+            You receive a 1-page verdict card per workflow — plus an executive summary showing total monthly
+            cost, estimated waste, and a prioritized action list. Every workflow gets a verdict: <strong>Keep, Restructure, or Kill.</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DELIVERABLES -->
+<section class="tight" style="background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-label">What You Get</div>
+    <h2>Four deliverables. Zero technical jargon.</h2>
+
+    <div class="deliverable-grid">
+      <div class="deliverable-card">
+        <span class="tag">Document</span>
+        <h4>Workflow Verdict Cards</h4>
+        <p>One page per workflow. Trigger, output type, intended consumer, utilization estimate, verdict (Keep / Restructure / Kill).</p>
+      </div>
+      <div class="deliverable-card">
+        <span class="tag">Summary</span>
+        <h4>Executive ROI Summary</h4>
+        <p>Total monthly infrastructure cost, estimated waste percentage, projected savings from recommended kills.</p>
+      </div>
+      <div class="deliverable-card">
+        <span class="tag">Template</span>
+        <h4>Consumption Contract Template</h4>
+        <p>A reusable template for any new automation: Who reads this. What decision can it change. When does it expire.</p>
+      </div>
+      <div class="deliverable-card">
+        <span class="tag">Plan</span>
+        <h4>30-Day Optimization Roadmap</h4>
+        <p>Prioritized action list: what to kill this week, what to restructure next month, what to keep and expand.</p>
+      </div>
+    </div>
+
+    <!-- SAMPLE REPORT -->
+    <div class="report-preview">
+      <div class="report-header">
+        <span class="title">Sample Workflow Verdict Card</span>
+        <span class="meta">Audit Report — Workflow #3 of 7</span>
+      </div>
+      <div class="report-body">
+        <div class="report-row">
+          <div class="report-label">Workflow Name</div>
+          <div class="report-value">Daily Lead Scoring Summary to Slack #sales-ops</div>
+        </div>
+        <div class="report-row">
+          <div class="report-label">Trigger</div>
+          <div class="report-value">Scheduled — 7:00 AM, Monday-Friday</div>
+        </div>
+        <div class="report-row">
+          <div class="report-label">Output Type</div>
+          <div class="report-value">Slack message with ranked lead list + AI scoring commentary</div>
+        </div>
+        <div class="report-row">
+          <div class="report-label">Intended Consumer</div>
+          <div class="report-value">Sarah M. (Sales Manager) — left company 3/14/2025</div>
+        </div>
+        <div class="report-row">
+          <div class="report-label">Est. Monthly Cost</div>
+          <div class="report-value">~$28/month (Claude API calls + n8n execution)</div>
+        </div>
+        <div class="report-row">
+          <div class="report-label">Consumption Rate</div>
+          <div class="report-value">0 confirmed interactions in last 47 sends</div>
+        </div>
+        <div class="report-row">
+          <div class="report-label">Verdict</div>
+          <div class="report-value">
+            <span class="verdict-kill">KILL — Reassign or disable immediately</span>
+          </div>
+        </div>
+        <div class="report-row">
+          <div class="report-label">Recommendation</div>
+          <div class="report-value">Identify new consumer or restructure as on-demand (not scheduled). Disabling saves $336/year with zero business impact.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-label">Pricing</div>
+    <h2>Flat fee. No hourly billing.<br>No surprises.</h2>
+    <p style="margin-top:12px;">Most audits pay for themselves in the first month by identifying workflows that should be shut down.</p>
+
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-tier">Starter</div>
+        <div class="pricing-price">$500 <span>one-time</span></div>
+        <div class="pricing-desc">For businesses with 3-5 active automated workflows.</div>
+        <ul class="pricing-features">
+          <li>Up to 5 workflows audited</li>
+          <li>Workflow verdict cards (1 per workflow)</li>
+          <li>Executive ROI summary</li>
+          <li>30-day optimization roadmap</li>
+          <li>One 30-min debrief call</li>
+          <li>Delivered in 7-10 business days</li>
+        </ul>
+        <a href="#intake" class="btn-block">Get Started</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="popular-tag">Most Popular</div>
+        <div class="pricing-tier">Standard</div>
+        <div class="pricing-price">$750 <span>one-time</span></div>
+        <div class="pricing-desc">For businesses with 6-15 active automated workflows.</div>
+        <ul class="pricing-features">
+          <li>Up to 15 workflows audited</li>
+          <li>Workflow verdict cards (1 per workflow)</li>
+          <li>Executive ROI summary with cost breakdown</li>
+          <li>Consumption contract template</li>
+          <li>30-day optimization roadmap</li>
+          <li>Two 30-min calls (intake + debrief)</li>
+          <li>Delivered in 7-10 business days</li>
+        </ul>
+        <a href="#intake" class="btn-block filled">Get Started</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-tier">Complex</div>
+        <div class="pricing-price">$1,500 <span>one-time</span></div>
+        <div class="pricing-desc">For businesses with 15+ workflows or multi-system agent stacks.</div>
+        <ul class="pricing-features">
+          <li>Unlimited workflows audited</li>
+          <li>Full verdict card library</li>
+          <li>Cross-workflow dependency mapping</li>
+          <li>Executive ROI summary + board-ready deck</li>
+          <li>Consumption contract template</li>
+          <li>60-day phased roadmap</li>
+          <li>Three calls + async Slack support</li>
+        </ul>
+        <a href="#intake" class="btn-block">Get Started</a>
+      </div>
+    </div>
+
+    <p style="text-align:center; margin-top:28px; font-size:14px; color: var(--ink-light);">
+      Add ongoing quarterly monitoring: $300/quarter — catch new dead workflows before they accumulate.
+    </p>
+
+    <blockquote style="margin-top:40px;">
+      <p>"The automation audit paid for itself in the first month. We found three workflows that had been running for six months with no active consumer. That was $180/month we were burning. Shutting them down was a 5-minute fix."</p>
+      <cite>— Analogous client experience (Promptful Consulting, 2025)</cite>
+    </blockquote>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="tight" style="background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-label">Questions</div>
+    <h2>Common questions</h2>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Do I have to share API keys or passwords? <span class="arrow">+</span>
+        </div>
+        <div class="faq-a">
+          No. We only need workflow definitions (n8n JSON exports, descriptions of what each workflow does, and the schedule it runs on). We never ask for live credentials or database access. If you're comfortable sharing a workflow with a contractor or your own team, you're comfortable sharing it with us.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          I'm not technical. Can I still do this? <span class="arrow">+</span>
+        </div>
+        <div class="faq-a">
+          Yes — that's exactly who this is designed for. If you hired someone to build your workflows, you can ask that person to export the workflow definitions. We handle everything else. You just need to be able to answer: "What did you expect this workflow to produce, and who was supposed to use it?"
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          What if I only have one or two workflows? <span class="arrow">+</span>
+        </div>
+        <div class="faq-a">
+          If you have fewer than 3 workflows, a full audit may be overkill. Reach out anyway — we may be able to do a lighter-touch review at a lower price point, or help you identify whether your current setup makes sense before expanding.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          What platforms and tools do you audit? <span class="arrow">+</span>
+        </div>
+        <div class="faq-a">
+          Primarily n8n, Make (formerly Integromat), Zapier, and custom Claude/OpenAI agent implementations. If you're running another platform, describe it in the intake form — we've worked across most major automation stacks.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          What happens after the audit? <span class="arrow">+</span>
+        </div>
+        <div class="faq-a">
+          You'll have a clear list of what to kill, what to restructure, and what to keep. Most clients implement the quick wins (killing dead workflows) in the first week. For restructuring and new workflow design, we offer ongoing consulting under a monthly retainer if that's useful — but there's no pressure. The audit report stands on its own.
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          How is this different from just looking at my n8n dashboard? <span class="arrow">+</span>
+        </div>
+        <div class="faq-a">
+          Your n8n dashboard tells you if a workflow ran. It doesn't tell you if anyone read the output, whether that output was connected to a real decision, or whether the person who originally needed it still works at your company. We audit utilization, not execution. "Ran successfully" and "produced value" are not the same thing.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTAKE FORM -->
+<section id="intake">
+  <div class="container">
+    <div class="form-card">
+      <div class="form-intro">
+        <div class="section-label" style="margin-bottom:8px;">Request Your Audit</div>
+        <h2>Tell us about your setup</h2>
+        <p>Takes 5 minutes. We'll follow up within 24 hours to confirm scope and timing.</p>
+      </div>
+
+      <form action="https://formspree.io/f/PLACEHOLDER" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Name <span class="req">*</span></label>
+            <input type="text" name="name" placeholder="Your name" required>
+          </div>
+          <div class="form-group">
+            <label>Email <span class="req">*</span></label>
+            <input type="email" name="email" placeholder="you@company.com" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Company / Business Name</label>
+          <input type="text" name="company" placeholder="Acme Corp">
+        </div>
+
+        <div class="form-group">
+          <label>Which automation platform(s) are you using? <span class="req">*</span></label>
+          <select name="platform" required>
+            <option value="">Select one...</option>
+            <option value="n8n">n8n</option>
+            <option value="make">Make (Integromat)</option>
+            <option value="zapier">Zapier</option>
+            <option value="custom">Custom Claude / OpenAI agents</option>
+            <option value="multiple">Multiple platforms</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Roughly how many active automated workflows do you have? <span class="req">*</span></label>
+          <select name="workflow_count" required>
+            <option value="">Select...</option>
+            <option value="1-3">1-3</option>
+            <option value="4-8">4-8</option>
+            <option value="9-15">9-15</option>
+            <option value="15+">15+</option>
+            <option value="unsure">Not sure</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Approximate monthly spend on automation infrastructure?</label>
+          <select name="monthly_spend">
+            <option value="">Select...</option>
+            <option value="under-50">Under $50/month</option>
+            <option value="50-100">$50-100/month</option>
+            <option value="100-250">$100-250/month</option>
+            <option value="250-500">$250-500/month</option>
+            <option value="500+">$500+/month</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Which audit tier are you interested in?</label>
+          <select name="tier">
+            <option value="">Select...</option>
+            <option value="starter">Starter ($500 — up to 5 workflows)</option>
+            <option value="standard">Standard ($750 — up to 15 workflows)</option>
+            <option value="complex">Complex ($1,500 — 15+ or multi-system)</option>
+            <option value="unsure">Not sure yet</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>What's the main thing you're hoping to find out?</label>
+          <textarea name="goal" placeholder="e.g. We want to know if our lead scoring workflow is actually influencing any decisions, and identify anything we should shut down before our Q3 review..."></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">Request My Audit</button>
+        <p class="form-note">No commitment required. We confirm scope and pricing before any work begins.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Agent Utilization Audit is a service of <a href="https://moteops.com" target="_blank">Mote Ops</a> — AI workflow consulting for growing businesses.</p>
+  <p style="margin-top:8px;">Questions? Email <a href="mailto:mikedmote@yahoo.com">mikedmote@yahoo.com</a></p>
+</footer>
+
+<script>
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    item.classList.toggle('open');
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
